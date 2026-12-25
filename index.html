@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panglam · AI Written Parody Generator</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='37.5 25 125 125'%3E%3Cpath fill='%237756e3' d='M45 150V80L100 25ZM155 150V80L100 25Z'/%3E%3Cpath fill='%234c1d95' d='M45 150L100 115L155 150L100 25Z'/%3E%3C/svg%3E">
+<meta name="description" content="An AI writing detector with one adjustable parameter. The answer.">
+<meta property="og:title" content="Panglam">
+<meta property="og:description" content="An AI writing detector with one adjustable parameter. The answer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stephenturner.github.io/panglam/">
+<meta property="og:image" content="https://stephenturner.github.io/panglam/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Panglam’s AI writing detector shows 50% AI Written, with a slider to choose the answer.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://stephenturner.github.io/panglam/social.png">
+<meta name="twitter:image:alt" content="Panglam’s AI writing detector shows 50% AI Written, with a slider to choose the answer.">
+<style>
+*{box-sizing:border-box}
+:root{--line:#e3e5e9;--gray:#69717c;--ink:#202328;--soft:#f6f7f9;--red:#e45135;--mark:#ffdfd3;--score:50%}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ink)}
+button,input,textarea{color:inherit;font:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px;padding:8px 12px;font-weight:500}
+button:hover,nav .selected{background:#e9ebef}
+.row,button,header,.brand,nav div{display:flex;align-items:center;gap:9px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;inset:0 auto 0 0;width:232px;background:var(--soft);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 13px;overflow:auto;gap:4px;color:#424751}
+.brand{font-size:23px;letter-spacing:-1.1px;font-weight:750;color:#16191d;margin:0 8px 22px}
+.logo{width:29px;height:29px;stroke:none}
+.auto{margin-left:auto}
+nav button{min-height:39px;gap:12px}
+nav h3{font-size:12px;margin:22px 12px 4px;color:var(--gray);font-weight:500}
+small{color:var(--gray);font-size:12px;display:block;font-weight:400}
+.new{font:600 10px Arial;padding:3px 5px;color:#6256bd;background:#e8e5ff;border-radius:5px}
+.org{margin-top:auto;padding:28px 5px 14px;font-size:13px;letter-spacing:-.2px}
+.dark{background:var(--ink);color:white;justify-content:center}
+.dark:hover{background:#383d45}
+main{margin-left:232px}
+header{height:68px;border-bottom:1px solid var(--line);padding:0 26px;gap:15px}
+#crumb{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32vw}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 8px;background:color-mix(in srgb,var(--tone) 11%,white);color:var(--tone);font-size:12px;font-weight:600;white-space:nowrap}
+.badge:before{content:'';background:currentColor;border-radius:50%;width:7px;height:7px}
+.outline{border:1px solid var(--line);box-shadow:0 1px 2px #00000008;justify-content:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,435px);min-height:calc(100dvh - 68px)}
+article{padding:clamp(25px,3.6vw,65px);min-width:0}
+h1{font-size:30px;letter-spacing:-.9px;line-height:1.2;margin:0 0 16px;overflow-wrap:anywhere}
+.meta{color:var(--gray);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+#toggle{padding:5px;gap:6px}
+#toggle i{font:bold 16px Georgia;background:linear-gradient(90deg,var(--mark) 50%,#bdf2cd 50%);padding:0 4px;color:#29292c;border-radius:3px}
+#toggle[aria-pressed=false] i{background:#eee}
+#editor{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.85;min-height:300px;cursor:text}
+#editor:empty:before{content:attr(data-placeholder);color:#999}
+::highlight(human){background-color:#bdf2cd;color:#123822}
+::highlight(ai){background-color:var(--mark);color:#241e1b}
+aside{border-left:1px solid var(--line);padding:0 24px 25px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:23px}
+.tabs button{border-radius:0;color:var(--gray);padding:18px 0 13px;border-bottom:2px solid transparent}
+.tabs button.active{border-color:var(--ink);color:var(--ink);font-weight:600}
+.tabs button:hover{background:none;color:black}
+h2{font-size:22px;letter-spacing:-.5px;margin:0 0 3px}
+.model{font-size:12px;gap:5px}
+.model .logo{width:16px;height:16px}
+p{margin:19px 0;line-height:1.55}
+.ring{margin:22px auto;width:196px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--red) var(--score),#47bd81 0);padding:14px}
+.center{background:white;width:100%;height:100%;border-radius:50%;display:grid;place-content:center;text-align:center;color:var(--gray)}
+.center strong{font-size:42px;line-height:1.25;letter-spacing:-2px;color:var(--ink)}
+.center b{color:var(--red);font-size:16px}
+input{width:100%;margin:0;accent-color:var(--red);cursor:pointer}
+.feedback{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+.feedback button{padding:7px}
+.chosen{background:#e9ebef}
+.link{color:var(--gray);font-size:12px;padding:4px 0;margin-bottom:16px}
+.wide{width:100%;margin:10px 0;padding:11px}
+.sim{border-top:1px solid var(--line);margin-top:23px;padding-top:20px}
+textarea{width:100%;height:250px;border:1px solid var(--line);border-radius:9px;padding:14px;resize:vertical}
+#menu,.closed nav,[hidden]{display:none}
+.closed main{margin:0}.closed #menu{display:flex}
+@media(max-width:1100px){nav{display:none;z-index:2;box-shadow:6px 0 30px #0001}.open nav{display:flex}main{margin:0}#menu{display:flex}}
+@media(max-width:780px){header{height:56px;padding:0 10px;gap:8px}header .credits,header .badge{display:none}#crumb{max-width:47vw}.grid{display:flex;flex-direction:column}aside{border:0;border-top:1px solid var(--line);padding:0 20px 24px}article{padding:22px 18px}h1{font-size:24px}#editor{font-size:16px;min-height:125px;max-height:39dvh;overflow:auto}.meta{gap:5px;font-size:12px;padding-bottom:10px;margin-bottom:14px}.ring{width:164px;margin:14px auto}.center strong{font-size:34px}.tabs{margin-bottom:14px}p{margin:10px 0}}
+</style>
+<!-- Grampan logo, cropped to the artwork for both sizes -->
+<svg style="display:none" aria-hidden="true">
+<symbol id="panglam" viewBox="45 25 110 125">
+  <polygon points="45,150 45,80 100,25" fill="#7756e3"/>
+  <polygon points="155,150 155,80 100,25" fill="#7756e3"/>
+  <polygon points="45,150 100,115 155,150 100,25" fill="#4c1d95"/>
+</symbol>
+</svg>
+<nav>
+<div class="brand"><svg class="logo" aria-hidden="true"><use href="#panglam"/></svg>Panglam<button class="auto" id="close" aria-label="Collapse sidebar">‹</button></div>
+<button class="selected" data-icon="text">Text Detection</button>
+<button data-icon="image">Image Detection</button>
+<button data-icon="video">Video Detection <span class="new auto">NEW</span></button>
+<h3>History</h3><button data-icon="clock" id="history">All Checks</button>
+<h3>More features</h3>
+<button data-icon="mail">Gmail Integration</button><button data-icon="code">API / MCP</button>
+<button data-icon="spark">See what’s new</button><button data-icon="more">More</button>
+<div class="org"><span data-icon="org"></span><span><b>Panglam for Organizations</b><small>LMS, API &amp; custom solutions</small></span></div>
+<button class="dark">View Plans</button><small style="text-align:center;margin:5px">Currently on Free</small>
+</nav>
+<main>
+<header><button id="menu" data-icon="menu" aria-label="Open sidebar"></button><span data-icon="text"></span><span id="crumb"></span><span class="badge"></span><span class="auto"></span><span class="credits">Credits &nbsp;<b>18 left</b></span><button class="outline share" data-icon="share">Share</button></header>
+<div class="grid">
+<article>
+<h1 contenteditable="plaintext-only" spellcheck="false" aria-label="Document title">Call me Ishmael.</h1>
+<div class="row meta"><span class="badge"></span><span class="count"></span><button id="toggle" class="auto" aria-pressed="true"><i>a</i> Highlights</button></div>
+<div id="editor" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Text to check" data-placeholder="Paste your text here">Call me Ishmael. Some years ago- never mind how long precisely- having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation.
+
+Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people's hats off- then, I account it high time to get to sea as soon as I can.
+
+This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.</div>
+</article>
+<aside>
+<div class="tabs"><button class="active">Overview</button><button>Details</button><button>Notes</button></div>
+<section>
+<h2 class="row"><span id="verdict"></span><span data-icon="info" title="AI Written Parody Generator"></span></h2>
+<div class="row"><small><span class="count"></span> scanned</small><span class="auto row model"><svg class="logo" aria-hidden="true"><use href="#panglam"/></svg>Panglam 4.1</span></div>
+<p id="summary"></p>
+<div class="ring"><div class="center"><strong id="pct"></strong>of this text is<b>AI Written</b></div></div>
+<input type="range" min="0" max="100" value="50" aria-label="Percentage AI written">
+<div class="row feedback">Was this result helpful?<button class="auto" data-icon="up" aria-label="Yes"></button><button data-icon="down" aria-label="No"></button></div>
+<button class="link">Incorrect result? &nbsp;<u>Report it</u></button>
+<button class="dark wide" data-icon="spark">Upgrade</button>
+<button class="outline wide share" data-icon="share">Share Result</button>
+<div class="sim"><b class="row" data-icon="text">Similarity Analysis</b><p style="color:var(--gray)">Upgrade to check for similarity.</p></div>
+</section>
+<section hidden id="details"></section>
+<section hidden><textarea aria-label="Notes" placeholder="Notes"></textarea></section>
+</aside>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const paths={
+ text:'M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h5',
+ image:'M3 3h18v18H3z M3 18l6-6 4 4 4-5 4 5 M8 8h1v1H8z',
+ video:'M2 5h13v14H2z M15 10l7-4v12l-7-4',
+ clock:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l3 2',
+ mail:'M2 5h20v14H2z M2 5l10 8L22 5',
+ code:'M7 7l-5 5 5 5 M17 7l5 5-5 5 M14 4l-4 16',
+ spark:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3Z M19 2v6 M16 5h6',
+ more:'M4 12h1m6 0h1m6 0h1',org:'M3 22V3h12v19 M15 10h6v12H2 M7 7h4 M7 12h4 M7 17h4',
+ share:'M12 15V2m-5 5 5-5 5 5 M5 10H3v11h18V10h-2',
+ menu:'M3 5h18M3 12h18M3 19h18',info:'M12 3a9 9 0 1 0 .01 0 M12 11v5 M12 8v.3',
+ up:'M7 10H3v11h4z M7 11q5-4 5-9 5 0 3 7h5q2 0 1 4l-2 8H7'
+};
+paths.down=paths.up;
+for(const el of all('[data-icon]')){
+ const key=el.dataset.icon;
+ el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>');
+ if(key==='down')el.firstChild.style.transform='rotate(180deg)';
+}
+const editor=$('#editor'),title=$('h1'),slider=$('input'),toggle=$('#toggle');
+const sample=editor.innerText;
+let manual=false;
+const seed=Number(new URLSearchParams(location.hash.slice(1)).get('seed'))>>>0 || Math.floor(Math.random()*4294967295)+1;
+const sentences=Intl.Segmenter ? new Intl.Segmenter('en',{granularity:'sentence'}) : null;
+let chunks=null;
+function buildChunks(){
+ const parts=[], walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+ let node;
+ while(node=walker.nextNode()){
+  const segments=sentences ? sentences.segment(node.data) : node.data.matchAll(/[^.!?\n]+[.!?]*|[.!?]+/g);
+  for(const item of segments){
+   const line=item.segment??item[0], words=Array.from(line.matchAll(/\S+/g));
+   // Split long sentences at a nearby clause break, or at a word boundary.
+   for(let start=0;start<words.length;){
+    let end=words.length;
+    if(end-start>24){
+     end=start+16;
+     for(let j=start+8;j<=start+20;j++)if(/[,;:—-]$/.test(words[j-1][0])){end=j;break}
+    }
+    const range=document.createRange(),last=words[end-1];
+    range.setStart(node,item.index+words[start].index);
+    range.setEnd(node,item.index+last.index+last[0].length);
+    parts.push({range,size:end-start});
+    start=end;
+   }
+  }
+ }
+ // A shared link reproduces the same shuffle. Moving the slider only changes the cutoff.
+ let state=seed;
+ for(let i=parts.length-1;i>0;i--){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  const j=Math.floor((i+1)*state/4294967296);
+  [parts[i],parts[j]]=[parts[j],parts[i]];
+ }
+ return parts;
+}
+function render(){
+ const raw=editor.innerText.trim(),words=raw.match(/\S+/g)||[],n=words.length,p=+slider.value;
+ const verdict=p===100?'AI Written':p===0?'Human Written':'Mixed';
+ document.body.style.setProperty('--score',p+'%');
+ document.body.style.setProperty('--tone',p===0?'#168563':p===100?'var(--red)':'#b57114');
+ $('#crumb').textContent=title.innerText||'Untitled';
+ for(const el of all('.count'))el.textContent=n+(n===1?' word':' words');
+ for(const el of all('.badge,#verdict'))el.textContent=verdict;
+ $('#pct').textContent=p+'%';
+ $('#summary').textContent='We believe that '+(p===0||p===100?'this entire text is '+verdict:p+'% of this text is AI Written')+'.';
+ $('#details').innerHTML='<h2>'+verdict+'</h2><p>AI Written <b style="float:right">'+p+'%</b></p><p>Human Written <b style="float:right">'+(100-p)+'%</b></p><p>'+n+' words scanned</p>';
+ if(!CSS.highlights)return;
+ CSS.highlights.delete('ai');
+ CSS.highlights.delete('human');
+ if(!n||toggle.ariaPressed==='false')return;
+ chunks??=buildChunks();
+ const ai=new Highlight(),human=new Highlight();
+ let used=0;
+ const target=chunks.reduce((sum,c)=>sum+c.size,0)*p/100;
+ chunks.forEach(({range,size},i)=>{
+  const selected=p===100 || (p>0 && (chunks.length===1 ? p>=50 : i===0 || (i<chunks.length-1 && used+size/2<=target)));
+  (selected?ai:human).add(range);
+  used+=size;
+ });
+ if(ai.size)CSS.highlights.set('ai',ai);
+ if(human.size)CSS.highlights.set('human',human);
+}
+function sync(){
+ chunks=null;
+ if(!manual)title.textContent=(editor.innerText.trim().split(/(?<=[.!?])\s|\n/)[0]||'Untitled').replace(/^(.{55}).+$/u,'$1…');
+ render();
+}
+editor.oninput=sync;
+editor.onpaste=e=>{
+ if(editor.innerText===sample){e.preventDefault();editor.innerText=e.clipboardData.getData('text/plain');sync()}
+};
+title.oninput=()=>{manual=!!title.innerText.trim();render()};
+title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();title.blur()}};
+slider.oninput=render;
+toggle.onclick=()=>{toggle.ariaPressed=String(toggle.ariaPressed!=='true');render()};
+all('.tabs button').forEach((b,i)=>b.onclick=()=>{
+ all('.tabs button').forEach(x=>x.classList.toggle('active',x===b));
+ all('section').forEach((x,j)=>x.hidden=i!==j);
+});
+for(const b of all('.feedback button'))b.onclick=()=>all('.feedback button').forEach(x=>x.classList.toggle('chosen',x===b));
+$('#menu').onclick=()=>document.body.className='open';
+$('#close').onclick=()=>document.body.className='closed';
+$('main').addEventListener('click',e=>{if(!e.target.closest('#menu'))document.body.classList.remove('open')});
+$('nav .selected').onclick=()=>{document.body.classList.remove('open');editor.focus()};
+$('#history').onclick=()=>{document.body.classList.remove('open');$('h1').scrollIntoView()};
+for(const b of all('.share'))b.onclick=async()=>{
+ const data=new URLSearchParams({seed,title:title.innerText,text:editor.innerText,score:slider.value,highlight:toggle.ariaPressed});
+ const url=location.href.split('#')[0]+'#'+data;
+ try{await navigator.clipboard.writeText(url);const old=b.innerHTML;b.textContent='Copied!';setTimeout(()=>b.innerHTML=old,1400)}
+ catch{prompt('Share Result',url)}
+};
+const data=new URLSearchParams(location.hash.slice(1));
+if(data.has('text')){
+ editor.innerText=data.get('text');title.innerText=data.get('title')||'Untitled';
+ slider.value=data.get('score')||slider.defaultValue;toggle.ariaPressed=String(data.get('highlight')!=='false');
+}
+render();
+</script>
+</html>
